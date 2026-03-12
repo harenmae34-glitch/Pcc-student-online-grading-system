@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Bsit in Passi City College Grades Sheet</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to right,#0f2027,#203a43,#2c5364);
+    margin:0;
+    padding:20px;
+    color:#333;
+}
+
+/* Header */
+.header{
+    text-align:center;
+    color:white;
+    margin-bottom:25px;
+}
+
+.header h1{
+    margin:5px;
+}
+
+.header h3{
+    margin:0;
+    font-weight:normal;
+    color:#e3f2fd;
+}
+
+/* Container */
+.container{
+    max-width:1100px;
+    margin:auto;
+    background:white;
+    padding:25px;
+    border-radius:12px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+
+/* Inputs */
+input{
+    padding:8px;
+    margin:6px;
+    width:130px;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+
+/* Button */
+button{
+    padding:8px 14px;
+    margin:6px;
+    border:none;
+    border-radius:6px;
+    background:#2c5364;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#ffd700;
+    color:black;
+}
+
+/* Table */
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+th,td{
+    padding:10px;
+    border:1px solid #ddd;
+    text-align:center;
+}
+
+th{
+    background:#2c5364;
+    color:white;
+}
+
+tr:nth-child(even){
+    background:#f5f5f5;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>Student Grades Sheet</h1>
+    <h3>PASSI CITY COLEGE </h3>
+    <h4>BACHELOR OF SCIENCE TECHNOLOGY </h4>
+    <h5>1ST YEAR, 1ST SEM GRADESHEETS</h5>
+</div>
+
+<div class="container">
+
+<input type="hidden" id="studentId">
+
+<input type="text" id="name" placeholder="Student Name">
+<input type="number" id="IT101" placeholder="IT101">
+<input type="number" id="GE1" placeholder="GE1">
+<input type="number" id="GE2" placeholder="GE2">
+<input type="number" id="PATHFIT1" placeholder="PATHFIT1">
+<input type="number" id="NSTP1" placeholder="NSTP1">
+
+<button onclick="saveStudent()">Save Student</button>
+
+<table>
+<thead>
+<tr>
+<th>Student Name</th>
+<th>IT101</th>
+<th>GE1</th>
+<th>GE2</th>
+<th>PATHFIT1</th>
+<th>NSTP1</th>
+<th>Average</th>
+<th>Actions</th>
+</tr>
+</thead>
+
+<tbody id="tableBody"></tbody>
+
+</table>
+
+</div>
+
+<script>
+
+let students = JSON.parse(localStorage.getItem("students")) || [];
+
+function saveToStorage(){
+localStorage.setItem("students",JSON.stringify(students));
+}
+
+function calculateAverage(a,b,c,d,e){
+return ((a+b+c+d+e)/5).toFixed(2);
+}
+
+function saveStudent(){
+
+const idField=document.getElementById("studentId").value;
+const name=document.getElementById("name").value.trim();
+
+const s1=parseFloat(document.getElementById("IT101").value);
+const s2=parseFloat(document.getElementById("GE1").value);
+const s3=parseFloat(document.getElementById("GE2").value);
+const s4=parseFloat(document.getElementById("PATHFIT1").value);
+const s5=parseFloat(document.getElementById("NSTP1").value);
+
+if(!name || isNaN(s1)||isNaN(s2)||isNaN(s3)||isNaN(s4)||isNaN(s5)){
+alert("Please complete all fields.");
+return;
+}
+
+const average=calculateAverage(s1,s2,s3,s4,s5);
+
+if(idField){
+
+const index=students.findIndex(s=>s.id==idField);
+
+students[index]={
+id:idField,
+name,
+s1,
+s2,
+s3,
+s4,
+s5,
+average
+};
+
+}else{
+
+students.push({
+id:Date.now(),
+name,
+s1,
+s2,
+s3,
+s4,
+s5,
+average
+});
+
+}
+
+saveToStorage();
+renderTable();
+clearFields();
+
+}
+
+function renderTable(){
+
+const tableBody=document.getElementById("tableBody");
+tableBody.innerHTML="";
+
+students.forEach(student=>{
+
+tableBody.innerHTML+=`
+<tr>
+<td>${student.name}</td>
+<td>${student.s1}</td>
+<td>${student.s2}</td>
+<td>${student.s3}</td>
+<td>${student.s4}</td>
+<td>${student.s5}</td>
+<td>${student.average}</td>
+<td>
+<button onclick="editStudent(${student.id})">Edit</button>
+<button onclick="deleteStudent(${student.id})">Delete</button>
+</td>
+</tr>
+`;
+
+});
+
+}
+
+function editStudent(id){
+
+const student=students.find(s=>s.id==id);
+
+document.getElementById("studentId").value=student.id;
+document.getElementById("name").value=student.name;
+
+document.getElementById("IT101").value=student.s1;
+document.getElementById("GE1").value=student.s2;
+document.getElementById("GE2").value=student.s3;
+document.getElementById("PATHFIT1").value=student.s4;
+document.getElementById("NSTP1").value=student.s5;
+
+}
+
+function deleteStudent(id){
+
+if(confirm("Delete this student?")){
+
+students=students.filter(student=>student.id!=id);
+
+saveToStorage();
+renderTable();
+
+}
+
+}
+
+function clearFields(){
+
+document.getElementById("studentId").value="";
+document.getElementById("name").value="";
+document.getElementById("IT101").value="";
+document.getElementById("GE1").value="";
+document.getElementById("GE2").value="";
+document.getElementById("PATHFIT1").value="";
+document.getElementById("NSTP1 ").value="";
+
+}
+
+renderTable();
+
+</script>
+
+</body>
+</html>
